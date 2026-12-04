@@ -50,7 +50,7 @@ Once running:
 
 ## 4. Running the Test Suite
 
-The test suite consists of 74 unit and integration tests covering the database, MCP server, agents, security policies, canaries, sanitizers, and evaluation engine.
+The test suite consists of 87 unit and integration tests covering the database, MCP server, agents, security policies, canaries, sanitizers, and evaluation engine.
 
 ```powershell
 # Run the complete test suite with verbose output

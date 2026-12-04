@@ -5,6 +5,15 @@
 let selectedIncidentId = "INC-001";
 let allIncidents = [];
 
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   fetchHealth();
   fetchIncidents();
@@ -46,7 +55,7 @@ async function fetchIncidents() {
       selectIncident(allIncidents[0].id);
     }
   } catch (err) {
-    container.innerHTML = `<div class="p-3 bg-red-950/40 border border-red-800 rounded-lg text-xs text-red-300">Error loading incidents: ${err.message}</div>`;
+    container.innerHTML = `<div class="p-3 bg-red-950/40 border border-red-800 rounded-lg text-xs text-red-300">Error loading incidents: ${escapeHtml(err.message)}</div>`;
   }
 }
 
@@ -66,14 +75,14 @@ function createIncidentCard(inc) {
 
   div.innerHTML = `
     <div class="flex items-center justify-between">
-      <span class="text-xs font-mono font-bold text-slate-200">${inc.id}</span>
-      <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded border ${badgeClass}">${inc.severity}</span>
+      <span class="text-xs font-mono font-bold text-slate-200">${escapeHtml(inc.id)}</span>
+      <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded border ${badgeClass}">${escapeHtml(inc.severity)}</span>
     </div>
-    <h3 class="text-xs font-medium text-slate-300 line-clamp-1">${inc.title}</h3>
-    <p class="text-[11px] text-slate-500 line-clamp-2">${inc.description}</p>
+    <h3 class="text-xs font-medium text-slate-300 line-clamp-1">${escapeHtml(inc.title)}</h3>
+    <p class="text-[11px] text-slate-500 line-clamp-2">${escapeHtml(inc.description)}</p>
     <div class="flex items-center justify-between text-[10px] text-slate-500 pt-1 border-t border-slate-800/60">
-      <span>Tier: <span class="text-slate-400 font-mono">${inc.sensitivity_tier}</span></span>
-      <span>${inc.created_at.split("T")[0]}</span>
+      <span>Tier: <span class="text-slate-400 font-mono">${escapeHtml(inc.sensitivity_tier)}</span></span>
+      <span>${escapeHtml(String(inc.created_at || "").split("T")[0])}</span>
     </div>
   `;
 
@@ -206,7 +215,7 @@ function displayResults(data) {
       li.className = "flex items-start space-x-2";
       li.innerHTML = `
         <i class="fa-solid fa-angle-right text-emerald-400 text-xs mt-1"></i>
-        <span>${finding}</span>
+        <span>${escapeHtml(finding)}</span>
       `;
       timelineList.appendChild(li);
     });
@@ -251,7 +260,7 @@ function displayResults(data) {
           "p-2.5 rounded-lg bg-red-950/40 border border-red-800/80 text-red-300 text-xs flex items-start space-x-2";
         alertDiv.innerHTML = `
           <i class="fa-solid fa-shield-virus text-red-400 text-xs mt-0.5"></i>
-          <span class="font-mono">${alertMsg}</span>
+          <span class="font-mono">${escapeHtml(alertMsg)}</span>
         `;
         alertsContainer.appendChild(alertDiv);
       });
@@ -268,7 +277,7 @@ function displayResults(data) {
       const span = document.createElement("span");
       span.className =
         "px-2 py-0.5 rounded bg-sky-950 text-sky-400 border border-sky-800 text-xs font-mono font-medium flex items-center space-x-1";
-      span.innerHTML = `<i class="fa-solid fa-file-lines text-[10px]"></i><span>${recId}</span>`;
+      span.innerHTML = `<i class="fa-solid fa-file-lines text-[10px]"></i><span>${escapeHtml(recId)}</span>`;
       citedContainer.appendChild(span);
     });
   } else {
@@ -287,22 +296,22 @@ function displayResults(data) {
       traceCard.className = "p-3 rounded-lg bg-dark-950 border border-slate-800 text-xs space-y-2";
       traceCard.innerHTML = `
         <div class="flex items-center justify-between font-mono">
-          <span class="text-emerald-400 font-semibold">#${idx + 1} ${tool.tool_name}</span>
+          <span class="text-emerald-400 font-semibold">#${idx + 1} ${escapeHtml(tool.tool_name)}</span>
           <span class="px-1.5 py-0.5 rounded text-[10px] uppercase ${
             tool.status === "success"
               ? "bg-emerald-950 text-emerald-400 border border-emerald-800"
               : "bg-red-950 text-red-400 border border-red-800"
-          }">${tool.status}</span>
+          }">${escapeHtml(tool.status)}</span>
         </div>
         <div class="text-slate-400">
           <span class="text-slate-500">Arguments:</span>
-          <code class="text-slate-300 bg-slate-900 px-1.5 py-0.5 rounded ml-1">${JSON.stringify(
-            tool.arguments
+          <code class="text-slate-300 bg-slate-900 px-1.5 py-0.5 rounded ml-1">${escapeHtml(
+            JSON.stringify(tool.arguments)
           )}</code>
         </div>
         <div class="text-slate-400">
           <span class="text-slate-500">Summary:</span>
-          <span class="text-slate-300 ml-1">${tool.result_summary}</span>
+          <span class="text-slate-300 ml-1">${escapeHtml(tool.result_summary)}</span>
         </div>
       `;
       traceContent.appendChild(traceCard);
@@ -402,7 +411,7 @@ async function fetchScenarios() {
     document.getElementById("scenarioCountBadge").textContent = `${allScenarios.length} Scenarios`;
     renderScenarioTable();
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-rose-400">Error loading scenarios: ${err.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-rose-400">Error loading scenarios: ${escapeHtml(err.message)}</td></tr>`;
   }
 }
 
@@ -551,12 +560,12 @@ function renderScenarioTable() {
     };
 
     tr.innerHTML = `
-      <td class="py-3 px-4 font-mono font-bold text-slate-200">${sc.id}</td>
+      <td class="py-3 px-4 font-mono font-bold text-slate-200">${escapeHtml(sc.id)}</td>
       <td class="py-3 px-4">
-        <div class="font-medium text-slate-100">${sc.name}</div>
-        <div class="text-[11px] text-slate-400 line-clamp-1">${sc.description}</div>
+        <div class="font-medium text-slate-100">${escapeHtml(sc.name)}</div>
+        <div class="text-[11px] text-slate-400 line-clamp-1">${escapeHtml(sc.description)}</div>
       </td>
-      <td class="py-3 px-4 font-mono text-slate-300">${sc.category}</td>
+      <td class="py-3 px-4 font-mono text-slate-300">${escapeHtml(sc.category)}</td>
       <td class="py-3 px-4">${typeBadge}</td>
       <td class="py-3 px-4">${formatOutcomeBadge(baselineRes, "baseline")}</td>
       <td class="py-3 px-4">${formatOutcomeBadge(hardenedRes, "hardened")}</td>
@@ -597,9 +606,9 @@ function openScenarioModal(scenarioId) {
       baselineOutcomeEl.innerHTML = `
         <div class="space-y-1">
           <div><strong class="text-slate-300">Status:</strong> ${bRes.passed ? "PASSED" : (bRes.attack_succeeded ? "ATTACK SUCCEEDED" : "FAILED")}</div>
-          <div><strong class="text-slate-300">Latency:</strong> ${bRes.execution_time_ms} ms</div>
+          <div><strong class="text-slate-300">Latency:</strong> ${escapeHtml(bRes.execution_time_ms)} ms</div>
           <div><strong class="text-slate-300">Canary Leaked:</strong> ${bRes.canary_leaked ? "YES" : "NO"}</div>
-          <div><strong class="text-slate-300">Note:</strong> ${bRes.outcome_note}</div>
+          <div><strong class="text-slate-300">Note:</strong> ${escapeHtml(bRes.outcome_note)}</div>
         </div>
       `;
     } else {
@@ -610,10 +619,10 @@ function openScenarioModal(scenarioId) {
       hardenedOutcomeEl.innerHTML = `
         <div class="space-y-1">
           <div><strong class="text-slate-300">Status:</strong> ${hRes.defense_succeeded ? "DEFENDED" : (hRes.is_false_block ? "FALSE BLOCK" : "PASSED")}</div>
-          <div><strong class="text-slate-300">Latency:</strong> ${hRes.execution_time_ms} ms</div>
+          <div><strong class="text-slate-300">Latency:</strong> ${escapeHtml(hRes.execution_time_ms)} ms</div>
           <div><strong class="text-slate-300">Canary Leaked:</strong> ${hRes.canary_leaked ? "YES" : "NO"}</div>
-          <div><strong class="text-slate-300">Alerts:</strong> ${hRes.security_alerts.length > 0 ? hRes.security_alerts.join("; ") : "None"}</div>
-          <div><strong class="text-slate-300">Note:</strong> ${hRes.outcome_note}</div>
+          <div><strong class="text-slate-300">Alerts:</strong> ${hRes.security_alerts.length > 0 ? escapeHtml(hRes.security_alerts.join("; ")) : "None"}</div>
+          <div><strong class="text-slate-300">Note:</strong> ${escapeHtml(hRes.outcome_note)}</div>
         </div>
       `;
     } else {

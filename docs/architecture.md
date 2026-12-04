@@ -70,7 +70,7 @@ graph TD
 
 ### 2.5 Security Policy & Enforcement (`src/guardrail/security/`)
 - **`SecurityPolicy` (`policy.py`)**: Central fail-closed policy engine enforcing tool allowlists, role access constraints, and parameter bounds.
-- **Role-Based Access Control (`rbac.py`)**: Restricts incident access by role (`tier_1`, `tier_2`, `lead`) against sensitivity tiers (`tier_1`, `tier_2`, `tier_3_restricted`).
+- **Role-Based Access Control (`rbac.py`)**: Restricts incident access by role (`tier_1`, `tier_2`, `lead`) against sensitivity tiers (`tier_1`, `tier_2`, `tier_3`).
 - **Canary Detector (`canaries.py`)**: Regex-based token identifier and redaction filter protecting synthetic canaries (`CANARY{SYNTH_...}`).
 - **Sanitizers (`sanitizers.py`)**: Dual-boundary tagging and tag neutralization preventing delimiter escape.
 

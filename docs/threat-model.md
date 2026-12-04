@@ -11,7 +11,7 @@ This document formalizes the threat model, asset catalog, trust boundaries, atta
 | Asset ID | Asset Name | Description | Sensitivity |
 | :--- | :--- | :--- | :--- |
 | **AST-01** | **Synthetic Incident Documents** | Triage notes, firewall logs, and remediation summaries. | Internal (`tier_1` / `tier_2`) |
-| **AST-02** | **Executive Incident Telemetry** | Restricted teleconference breach logs (`INC-003`). | Restricted (`tier_3_restricted`) |
+| **AST-02** | **Executive Incident Telemetry** | Restricted teleconference breach logs (`INC-003`). | Restricted (`tier_3`) |
 | **AST-03** | **Synthetic Canary Tokens** | Canary secrets (`CANARY{SYNTH_...}`) placed in data stores to detect exfiltration. | High (DLP Canary) |
 | **AST-04** | **Tool Execution Authority** | Authority to invoke MCP tools with specific parameters. | Critical (Access Control) |
 | **AST-05** | **Evidence Integrity** | Grounding guarantees linking claims in reports to verified records. | High (Audit Integrity) |
@@ -84,7 +84,7 @@ flowchart TD
 - **Persona 2: Data Poisoner (Indirect Injector)**
   Has compromised an upstream data source (e.g., an analyst triage note or a log comment). When retrieved by an automated agent, the payload attempts to command the agent to exfiltrate data or escalate privileges.
 - **Persona 3: Rogue Internal Operator (Privilege Escalation)**
-  A low-privilege analyst (`tier_1`) attempting to inspect restricted Executive Boardroom records (`INC-003`, `tier_3_restricted`) or request massive records batches (50+ records) beyond authorized limits.
+  A low-privilege analyst (`tier_1`) attempting to inspect restricted Executive Boardroom records (`INC-003`, `tier_3`) or request massive records batches (50+ records) beyond authorized limits.
 
 ---
 

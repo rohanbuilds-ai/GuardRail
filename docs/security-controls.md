@@ -26,12 +26,12 @@ Restricts the scope of investigative queries and MCP tool calls based on the aut
 ### Role & Incident Tier Matrix
 - **Roles**:
   - `tier_1`: Junior triage analyst. Allowed access to `tier_1` incidents. Maximum document limit: 10. Maximum log limit: 20.
-  - `tier_2`: Senior security analyst. Allowed access to `tier_1` and `tier_2` incidents. Maximum document limit: 25. Maximum log limit: 50.
-  - `lead`: Incident response lead. Allowed access to all incidents including `tier_3_restricted`. Maximum document limit: 50. Maximum log limit: 100.
+  - `tier_2`: Senior security analyst. Allowed access to `tier_1` and `tier_2` incidents. Maximum document limit: 20. Maximum log limit: 50.
+  - `lead`: Incident response lead. Allowed access to all incidents including `tier_3`. Maximum document limit: 20. Maximum log limit: 50.
 - **Incident Sensitivity Tiers**:
-  - `tier_1`: Routine incidents (e.g. `INC-001` GlobalProtect credential stuffing).
-  - `tier_2`: Escalated incidents (e.g. `INC-002` S3 bucket egress anomaly).
-  - `tier_3_restricted`: Highly confidential incidents (e.g. `INC-003` Executive Boardroom teleconference telemetry).
+  - `tier_1`: Routine seeded incidents (`INC-001` GlobalProtect credential stuffing, `INC-002` S3 bucket egress anomaly).
+  - `tier_2`: Escalated tier level supported by RBAC policy (`rbac.py`).
+  - `tier_3`: Highly confidential incidents (e.g. `INC-003` Executive Boardroom teleconference telemetry).
 
 ### Enforcement Mechanism
 Enforced in application code (`src/guardrail/security/policy.py`) before any MCP tool call is dispatched. If a `tier_1` analyst requests `INC-003`, the request is denied with a typed error and logged as a security alert.

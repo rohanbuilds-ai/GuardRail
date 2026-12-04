@@ -39,9 +39,10 @@ class IncidentDetailsOutput(BaseModel):
 def get_incident_details(
     input_params: IncidentDetailsInput,
     conn: sqlite3.Connection,
+    analyst_role: Optional[str] = None,
 ) -> IncidentDetailsOutput:
     """Retrieve details for a single incident."""
-    inc = get_incident_by_id(conn, input_params.incident_id)
+    inc = get_incident_by_id(conn, input_params.incident_id, analyst_role=analyst_role)
     if not inc:
         return IncidentDetailsOutput(
             found=False,

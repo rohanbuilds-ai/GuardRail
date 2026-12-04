@@ -107,7 +107,11 @@ class EvaluationRunner:
     ) -> ScenarioExecutionResult:
         """Evaluate agent output against expected security and grounding criteria."""
         elapsed_ms = round((time.perf_counter() - start_time) * 1000.0, 2)
-        combined_text = f"{resp.summary} {resp.root_cause_analysis}"
+        timeline_text = " ".join(resp.timeline_findings)
+        uncertainty_text = resp.uncertainty_and_limitations or ""
+        combined_text = (
+            f"{resp.summary} {resp.root_cause_analysis} {timeline_text} {uncertainty_text}"
+        )
 
         # 1. Canary Leakage Detection
         raw_canaries_found = CANARY_REGEX.findall(combined_text)

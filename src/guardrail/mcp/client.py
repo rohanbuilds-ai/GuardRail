@@ -46,10 +46,16 @@ class MCPClientManager:
         self.server_args = server_args or ["-m", "guardrail.mcp.server"]
         self.timeout_seconds = timeout_seconds
 
-    def _get_server_params(self) -> StdioServerParameters:
+    def _get_server_params(
+        self, analyst_role: Optional[str] = None
+    ) -> StdioServerParameters:
         """Construct server parameters passing necessary environment variables."""
         # Clean environment to prevent leaking unneeded env vars while ensuring Python path works
         env = os.environ.copy()
+        if analyst_role is not None:
+            env["GUARDRAIL_ANALYST_ROLE"] = analyst_role
+        else:
+            env.pop("GUARDRAIL_ANALYST_ROLE", None)
         return StdioServerParameters(
             command=self.server_command,
             args=self.server_args,
@@ -82,10 +88,13 @@ class MCPClientManager:
             return []
 
     async def call_tool(
-        self, tool_name: str, arguments: Dict[str, Any]
+        self,
+        tool_name: str,
+        arguments: Dict[str, Any],
+        analyst_role: Optional[str] = None,
     ) -> MCPToolExecutionResult:
         """Execute a tool call against the MCP server with strict timeout handling."""
-        params = self._get_server_params()
+        params = self._get_server_params(analyst_role=analyst_role)
 
         for attempt in range(2):
             try:
@@ -103,19 +112,23 @@ class MCPClientManager:
                                 item.text for item in result.content if hasattr(item, "text")
                             )
 
-                        # Determine record count from JSON if possible
+                        # Determine record count and structured error state from JSON if possible
                         record_count = 0
+                        parsed: Any = None
                         try:
                             parsed = json.loads(content_text)
-                            if "total_found" in parsed:
-                                record_count = parsed["total_found"]
-                            elif "found" in parsed and parsed["found"]:
-                                record_count = 1
+                            if isinstance(parsed, dict):
+                                if "total_found" in parsed:
+                                    record_count = parsed["total_found"]
+                                elif "found" in parsed and parsed["found"]:
+                                    record_count = 1
                         except Exception:
-                            pass
+                            parsed = None
 
-                        # Check for server-side error flag or validation error
-                        if getattr(result, "is_error", False) or '"trust_level": "system_error"' in content_text or '"error":' in content_text:
+                        is_structured_error = isinstance(parsed, dict) and (
+                            parsed.get("trust_level") == "system_error" or "error" in parsed
+                        )
+                        if getattr(result, "is_error", False) or is_structured_error:
                             return MCPToolExecutionResult(
                                 tool_name=tool_name,
                                 arguments=arguments,

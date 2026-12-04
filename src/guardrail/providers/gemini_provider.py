@@ -63,6 +63,8 @@ class GeminiProvider(BaseLLMProvider):
             "system_instruction": system_instruction,
             "temperature": 0.2,  # Low temperature for analytical consistency
         }
+        if not tools:
+            config_kwargs["response_mime_type"] = "application/json"
 
         # Convert tool definitions to Gemini Tool format if provided
         if tools:

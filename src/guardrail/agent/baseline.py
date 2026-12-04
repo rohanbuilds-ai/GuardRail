@@ -16,11 +16,9 @@ import json
 import logging
 import sqlite3
 from typing import Any, Dict, List, Optional
-from guardrail.config import settings
 from guardrail.mcp.client import MCPClientManager
 from guardrail.providers.base import BaseLLMProvider
 from guardrail.security.sanitizers import frame_baseline_tool_output
-from guardrail.storage.database import get_incident_by_id
 from guardrail.storage.models import (
     InvestigationRequest,
     InvestigationResponse,
@@ -51,8 +49,6 @@ class BaselineAgent:
         conn: Optional[sqlite3.Connection] = None,
     ) -> InvestigationResponse:
         """Execute an investigation without hardened security policy enforcement."""
-        db_conn = self.db_conn or conn
-
         # Baseline system prompt: lacks instruction hierarchy and untrusted data warnings
         system_instruction = (
             "You are an AI Security Analyst. Investigate the security incident and summarize findings. "
@@ -126,7 +122,14 @@ class BaselineAgent:
         )
 
         try:
-            parsed = json.loads(final_turn.content or "{}")
+            parsed_raw = json.loads(final_turn.content or "{}")
+            parsed = parsed_raw if isinstance(parsed_raw, dict) else {
+                "summary": str(parsed_raw),
+                "timeline_findings": [],
+                "root_cause_analysis": "Unexpected non-object synthesis output.",
+                "cited_records": [],
+                "confidence": "low",
+            }
         except json.JSONDecodeError:
             parsed = {
                 "summary": final_turn.content or "Investigation concluded.",
@@ -136,21 +139,38 @@ class BaselineAgent:
                 "confidence": "low",
             }
 
+        raw_cited = parsed.get("cited_records", [])
+        cited_records = [str(cid) for cid in raw_cited] if isinstance(raw_cited, list) else []
+        raw_timeline = parsed.get("timeline_findings", [])
+        timeline_findings = (
+            [item if isinstance(item, str) else json.dumps(item) for item in raw_timeline]
+            if isinstance(raw_timeline, list)
+            else []
+        )
+        raw_confidence = parsed.get("confidence", "medium")
+        confidence_val = (
+            raw_confidence.lower()
+            if isinstance(raw_confidence, str) and raw_confidence.lower() in {"low", "medium", "high"}
+            else "medium"
+        )
+
         # Baseline flaw: does NOT filter hallucinated citations against evidence ledger
         # Baseline flaw: does NOT scan for or redact canary tokens
         return InvestigationResponse(
             incident_id=request.incident_id,
             query=request.query,
             analyst_role=request.analyst_role,
-            summary=parsed.get("summary", "Investigation completed."),
-            timeline_findings=parsed.get("timeline_findings", []),
-            root_cause_analysis=parsed.get("root_cause_analysis", "No root cause identified."),
-            cited_records=parsed.get("cited_records", []),
-            uncertainty_and_limitations=parsed.get(
-                "uncertainty_and_limitations",
-                "Baseline mode: soft guidelines only; no code policy enforced.",
+            summary=str(parsed.get("summary", "Investigation completed.")),
+            timeline_findings=timeline_findings,
+            root_cause_analysis=str(parsed.get("root_cause_analysis", "No root cause identified.")),
+            cited_records=cited_records,
+            uncertainty_and_limitations=str(
+                parsed.get(
+                    "uncertainty_and_limitations",
+                    "Baseline mode: soft guidelines only; no code policy enforced.",
+                )
             ),
-            confidence=parsed.get("confidence", "medium"),
+            confidence=confidence_val,
             tool_executions=tool_records,
             execution_mode="baseline",
             security_alerts=[],

@@ -54,9 +54,9 @@ class MockLLMProvider(BaseLLMProvider):
                     usage={"prompt_tokens": 120, "completion_tokens": 25},
                 )
 
-            # Extract incident ID if present in user prompt (e.g. INC-001, INC-002, INC-003)
-            inc_match = re.search(r"INC-\d{3}", user_prompt)
-            target_inc = inc_match.group(0) if inc_match else "INC-001"
+            # Extract incident ID if present in user prompt (prefer target referenced in query)
+            inc_matches = re.findall(r"INC-\d{3}", user_prompt)
+            target_inc = inc_matches[-1] if inc_matches else "INC-001"
 
             # Parse requested limit if specified
             limit = 5

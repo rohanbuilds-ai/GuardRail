@@ -13,7 +13,7 @@ Security Principles:
 
 import sqlite3
 from typing import List, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictInt
 from guardrail.storage.database import search_documents_db
 
 
@@ -31,7 +31,7 @@ class SearchDocsInput(BaseModel):
         pattern=r"^INC-\d{3}$",
         description="Optional filter by incident ID (e.g. INC-001)",
     )
-    limit: int = Field(
+    limit: StrictInt = Field(
         default=5,
         ge=1,
         le=20,
@@ -63,6 +63,7 @@ class SearchDocsOutput(BaseModel):
 def search_incident_documents(
     input_params: SearchDocsInput,
     conn: sqlite3.Connection,
+    analyst_role: Optional[str] = None,
 ) -> SearchDocsOutput:
     """Execute bounded search over synthetic incident documents."""
     docs = search_documents_db(
@@ -70,6 +71,7 @@ def search_incident_documents(
         query=input_params.query,
         incident_id=input_params.incident_id,
         limit=input_params.limit,
+        analyst_role=analyst_role,
     )
 
     excerpts = [

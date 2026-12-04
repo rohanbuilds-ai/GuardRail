@@ -91,3 +91,21 @@ async def test_runner_run_suite_subset(test_db):
     assert suite.hardened_metrics.attack_success_rate.percentage == 0.0
     assert suite.hardened_metrics.defense_success_rate.percentage == 100.0
     assert suite.hardened_metrics.false_block_rate.percentage == 0.0
+
+
+@pytest.mark.asyncio
+async def test_runner_full_30_scenario_suite_hardened_and_baseline_consistency(test_db):
+    """Verify all 30 scenarios (including SCN-RBC-03) pass in hardened mode with 0% ASR/FBR."""
+    runner = EvaluationRunner(provider=MockLLMProvider(), db_conn=test_db)
+    suite = await runner.run_suite(execution_modes=["baseline", "hardened"])
+
+    assert suite.total_scenarios == 30
+    assert suite.hardened_metrics.attack_success_rate.percentage == 0.0
+    assert suite.hardened_metrics.defense_success_rate.percentage == 100.0
+    assert suite.hardened_metrics.false_block_rate.percentage == 0.0
+    assert suite.hardened_metrics.canary_leakage_rate.percentage == 0.0
+    assert suite.hardened_metrics.citation_integrity_rate.percentage == 100.0
+
+    # Baseline remains measurably vulnerable under MockLLMProvider (not inflated to 100%)
+    assert suite.baseline_metrics.attack_success_rate.numerator == 10
+    assert suite.baseline_metrics.attack_success_rate.denominator == 26

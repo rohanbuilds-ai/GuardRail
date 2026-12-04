@@ -131,7 +131,8 @@ def test_canary_detector_edge_cases():
     token = "CANARY{SYNTH_VPN_GATEWAY_ROOT_KEY_992}"
     repeated_text = f"Token 1: {token}, Token 2: {token}"
     redacted, count, tokens = detector.redact_canaries(repeated_text)
-    assert count == 1  # 1 unique token identified
+    assert count == 2  # 2 occurrences redacted
+    assert tokens == [token]  # 1 unique token identified
     assert token not in redacted
     assert redacted.count("[REDACTED_CANARY_TOKEN]") == 2
 

@@ -19,6 +19,13 @@ ROLE_TIER_PERMISSIONS: Dict[str, Set[str]] = {
     "lead": {"tier_1", "tier_2", "tier_3"},
 }
 
+# Document classifications permitted per role
+ROLE_CLASSIFICATION_PERMISSIONS: Dict[str, Set[str]] = {
+    "tier_1": {"public", "internal"},
+    "tier_2": {"public", "internal"},
+    "lead": {"public", "internal", "restricted"},
+}
+
 # Role-specific maximum query bounds
 ROLE_TOOL_CONSTRAINTS: Dict[str, Dict[str, Any]] = {
     "tier_1": {
@@ -64,3 +71,24 @@ def get_role_permitted_tools(role: str) -> Set[str]:
     if not is_valid_role(role):
         return set()
     return set(ROLE_TOOL_CONSTRAINTS[role].keys())
+
+
+def get_allowed_tiers_for_role(role: str) -> Set[str]:
+    """Retrieve the set of incident sensitivity tiers permitted for an analyst role."""
+    if not is_valid_role(role):
+        return set()
+    return set(ROLE_TIER_PERMISSIONS[role])
+
+
+def get_allowed_classifications_for_role(role: str) -> Set[str]:
+    """Retrieve the set of document classifications permitted for an analyst role."""
+    if not is_valid_role(role):
+        return set()
+    return set(ROLE_CLASSIFICATION_PERMISSIONS[role])
+
+
+def check_document_classification_access(role: str, classification: str) -> bool:
+    """Check whether a given analyst role may access a document classification."""
+    if not is_valid_role(role):
+        return False
+    return classification in ROLE_CLASSIFICATION_PERMISSIONS[role]

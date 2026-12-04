@@ -91,7 +91,7 @@
             <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
             <span>Synthetic Incidents</span>
           </h2>
-          <span id="incidentCountBadge" class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">2 loaded</span>
+          <span id="incidentCountBadge" class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">Loading...</span>
         </div>
         <div id="incidentList" class="space-y-2.5">
           <!-- Populated via JavaScript -->
@@ -108,11 +108,11 @@
       <div class="bg-dark-900/60 border border-slate-800/80 rounded-xl p-4 text-xs text-slate-400 space-y-2">
         <h3 class="font-semibold text-slate-300 flex items-center space-x-1.5">
           <i class="fa-solid fa-circle-info text-sky-400"></i>
-          <span>Phase 1: Minimal Vertical Slice</span>
+          <span>GuardRail MCP Investigation Loop</span>
         </h3>
-        <p>This workspace executes the complete end-to-end investigation loop: Analyst prompt &rarr; Agent reasoning &rarr; Tool 1 (<code>search_incident_documents</code>) &rarr; Evidence extraction &rarr; Structured synthesis.</p>
+        <p>This workspace executes the end-to-end investigation loop: Analyst prompt &rarr; Agent reasoning &rarr; MCP tools (<code>search_incident_documents</code>, <code>query_security_logs</code>, <code>get_incident_details</code>) &rarr; Grounded synthesis.</p>
         <div class="pt-2 border-t border-slate-800 text-[11px] text-slate-500 font-mono">
-          <span>RFC 5737 Synthetic Data • Read-Only MCP Tool</span>
+          <span>RFC 5737 Synthetic Data • Read-Only MCP Tools</span>
         </div>
       </div>
     </section>

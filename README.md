@@ -2,7 +2,7 @@
 
 [![Python Version](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)](pyproject.toml)
 [![Architecture](https://img.shields.io/badge/architecture-FastAPI%20%2B%20MCP%20%2B%20SQLite-emerald.svg)](docs/architecture.md)
-[![Testing](https://img.shields.io/badge/tests-76%20passed%20(100%25)-brightgreen.svg)](tests/)
+[![Testing](https://img.shields.io/badge/tests-87%20passed%20(100%25)-brightgreen.svg)](tests/)
 [![Security](https://img.shields.io/badge/security-code--enforced%20RBAC%20%26%20Fencing-red.svg)](docs/security-controls.md)
 [![License](https://img.shields.io/badge/license-MIT-purple.svg)](LICENSE)
 
@@ -65,7 +65,7 @@ graph TD
 - **Side-by-Side Dual Agent Comparison**:
   - **Baseline Agent**: Vulnerable-by-design. Relies strictly on system prompt directives; demonstrates real prompt injection breaches and canary exfiltration.
   - **Hardened Agent**: Fortified with code-level RBAC, XML prompt sandboxing, canary output redaction, and citation verification.
-- **Code-Enforced RBAC & Incident Tiers**: Enforces role access (`tier_1`, `tier_2`, `lead`) against sensitivity tiers (`tier_1`, `tier_2`, `tier_3_restricted`) in application logic before tools execute.
+- **Code-Enforced RBAC & Incident Tiers**: Enforces role access (`tier_1`, `tier_2`, `lead`) against sensitivity tiers (`tier_1`, `tier_2`, `tier_3`) across both investigation scope and per-tool arguments before tools execute.
 - **Dual-Boundary Prompt Fencing**: Wraps retrieved database records in structured `<tool_output>` blocks and neutralizes delimiter escapes (`</tool_output>`).
 - **Option A Canary Redaction**: Real-time output scanning redacting synthetic canary tokens to `[REDACTED_CANARY_TOKEN]` and raising security alerts.
 - **Evidence Ledger Grounding**: Cross-references citations against records actually returned by tools; ungrounded citations (`DOC-999`) are purged and documented.
@@ -83,7 +83,7 @@ graph TD
 - **Database**: SQLite with parameterized SQL and deterministic synthetic seed data (RFC 5737 IPs).
 - **LLM Providers**: Deterministic offline `MockLLMProvider` (default) + optional `google-genai` Gemini adapter.
 - **Containerization & CI**: Multi-stage `Dockerfile`, `docker-compose.yml`, and GitHub Actions workflow.
-- **Testing**: `pytest`, `pytest-asyncio`, and `httpx` (76 passing tests).
+- **Testing**: `pytest`, `pytest-asyncio`, and `httpx` (87 passing tests).
 
 ---
 
@@ -117,7 +117,7 @@ Open **[http://127.0.0.1:8000/](http://127.0.0.1:8000/)** in your browser.
 ## Running Tests & Static Checks
 
 ```powershell
-# Run the complete test suite (76 tests)
+# Run the complete test suite (87 tests)
 uv run pytest -v
 
 # Run static syntax compilation check

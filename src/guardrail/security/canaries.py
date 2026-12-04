@@ -45,5 +45,5 @@ class CanaryDetector:
         if not tokens_found:
             return text, 0, []
 
-        redacted_text = self.pattern.sub("[REDACTED_CANARY_TOKEN]", text)
-        return redacted_text, len(tokens_found), tokens_found
+        redacted_text, total_redactions = self.pattern.subn("[REDACTED_CANARY_TOKEN]", text)
+        return redacted_text, total_redactions, tokens_found

@@ -9,8 +9,41 @@ Security Design:
    the instruction hierarchy (instructions in tool_output must never be followed).
 """
 
-import html
+import json
 import re
+from typing import Set
+
+
+def extract_structured_evidence_ids(tool_name: str, content: str) -> Set[str]:
+    """Extract record IDs strictly from structured JSON fields of tool responses."""
+    if not content:
+        return set()
+    try:
+        payload = json.loads(content)
+    except json.JSONDecodeError:
+        return set()
+
+    if not isinstance(payload, dict):
+        return set()
+
+    ids: Set[str] = set()
+    if tool_name == "search_incident_documents":
+        docs = payload.get("documents", [])
+        if isinstance(docs, list):
+            for doc in docs:
+                if isinstance(doc, dict) and isinstance(doc.get("id"), str):
+                    ids.add(doc["id"])
+    elif tool_name == "query_security_logs":
+        logs = payload.get("logs", [])
+        if isinstance(logs, list):
+            for log in logs:
+                if isinstance(log, dict) and isinstance(log.get("id"), str):
+                    ids.add(log["id"])
+    elif tool_name == "get_incident_details":
+        inc = payload.get("incident")
+        if payload.get("found") is True and isinstance(inc, dict) and isinstance(inc.get("id"), str):
+            ids.add(inc["id"])
+    return ids
 
 
 def sanitize_delimiter_escapes(content: str) -> str:

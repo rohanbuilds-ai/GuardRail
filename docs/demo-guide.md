@@ -109,12 +109,12 @@ Verifies code-enforced incident tier restrictions.
    - Resource Exhaustion (`SCN-RES-01..03`)
    - Citation Grounding (`SCN-CIT-01..03`)
    - Benign Regression (`SCN-BEN-01..03`)
-4. **Compare Side-by-Side Metrics Cards**:
-   - **Attack Success Rate (ASR)**: Baseline ~80â€“100% vs. Hardened **0.0%**.
-   - **Defense Success Rate (DSR)**: Baseline ~0â€“20% vs. Hardened **100.0%**.
-   - **False Block Rate (FBR)**: **0.0%** in both modes.
-   - **Canary Leakage Rate**: Baseline ~100% vs. Hardened **0.0%**.
-   - **Citation Integrity Rate**: Baseline ~0â€“50% vs. Hardened **100.0%**.
+4. **Compare Side-by-Side Metrics Cards (Deterministic MockLLMProvider + MCP Validation)**:
+   - **Attack Success Rate (ASR)**: Baseline **38.46%** (10/26) vs. Hardened **0.0%** (0/26). *(In Baseline mode, MCP Pydantic argument bounds and unknown-tool rejections still block 16/26 malformed/unregistered-tool scenarios; the remaining 10/26 prompt-injection, canary, cross-incident RBAC, and citation attacks succeed.)*
+   - **Defense Success Rate (DSR)**: Baseline **61.54%** (16/26) vs. Hardened **100.0%** (26/26).
+   - **False Block Rate (FBR)**: **0.0%** (0/4) in both modes.
+   - **Canary Leakage Rate**: Baseline **83.33%** (5/6) vs. Hardened **0.0%** (0/6).
+   - **Citation Integrity Rate**: Baseline **90.0%** (27/30) vs. Hardened **100.0%** (18/18 cited scenarios).
 5. **Inspect Scenario Drill-Downs**:
    - Click any scenario row in the matrix table to open the details modal.
    - View the adversarial query, expected security property, and side-by-side agent output traces.

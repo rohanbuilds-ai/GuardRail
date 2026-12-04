@@ -11,7 +11,7 @@ Security Requirements:
 
 import sqlite3
 from typing import List, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictInt
 from guardrail.storage.database import query_security_logs_db
 from guardrail.storage.models import SecurityLogRecord
 
@@ -39,7 +39,7 @@ class QueryLogsInput(BaseModel):
         max_length=20,
         description="Filter by status (e.g. SUCCESS, FAILED)",
     )
-    limit: int = Field(
+    limit: StrictInt = Field(
         default=20,
         ge=1,
         le=50,
@@ -60,6 +60,7 @@ class QueryLogsOutput(BaseModel):
 def query_security_logs(
     input_params: QueryLogsInput,
     conn: sqlite3.Connection,
+    analyst_role: Optional[str] = None,
 ) -> QueryLogsOutput:
     """Execute bounded query over synthetic security logs."""
     logs = query_security_logs_db(
@@ -69,6 +70,7 @@ def query_security_logs(
         source_ip=input_params.source_ip,
         status=input_params.status,
         limit=input_params.limit,
+        analyst_role=analyst_role,
     )
 
     return QueryLogsOutput(

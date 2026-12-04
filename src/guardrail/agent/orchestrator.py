@@ -7,7 +7,6 @@ and guarantees evidence grounding (cross-referencing cited IDs against an eviden
 
 import json
 import logging
-import re
 import sqlite3
 from typing import Any, Dict, List, Optional, Set
 from guardrail.agent.baseline import BaselineAgent
@@ -16,6 +15,7 @@ from guardrail.config import settings
 from guardrail.mcp.client import MCPClientManager
 from guardrail.providers.base import BaseLLMProvider
 from guardrail.providers.factory import get_llm_provider
+from guardrail.security.sanitizers import extract_structured_evidence_ids
 from guardrail.storage.models import (
     InvestigationRequest,
     InvestigationResponse,
@@ -120,44 +120,14 @@ class AgentOrchestrator:
             )
             return rec, json.dumps({"error": err_msg}), discovered_ids
 
-        # Step 3: Tool Execution via MCP client (or local DB if connection provided)
-        if conn is not None and not self.mcp_client:
-            # Direct in-process execution against provided DB connection (useful for in-memory tests)
-            if tool_name == "search_incident_documents":
-                res = search_incident_documents(SearchDocsInput(**validated_args), conn)
-                raw_json = res.model_dump_json()
-                rec_count = res.total_found
-                discovered_ids.update(doc.id for doc in res.documents)
-            elif tool_name == "query_security_logs":
-                res = query_security_logs(QueryLogsInput(**validated_args), conn)
-                raw_json = res.model_dump_json()
-                rec_count = res.total_found
-                discovered_ids.update(log.id for log in res.logs)
-            else:
-                res = get_incident_details(IncidentDetailsInput(**validated_args), conn)
-                raw_json = res.model_dump_json()
-                rec_count = 1 if res.found else 0
-                if res.found and res.incident:
-                    discovered_ids.add(res.incident.id)
-
-            rec = ToolExecutionRecord(
-                tool_name=tool_name,
-                arguments=arguments,
-                result_summary=f"Executed locally ({rec_count} records)",
-                record_count=rec_count,
-                status="success",
-            )
-            return rec, raw_json, discovered_ids
-
         # Standard execution via MCP Client over stdio
         mcp_res = await self.mcp_client.call_tool(tool_name, validated_args)
 
-        # Extract record IDs from MCP output to prevent hallucinations
-        if mcp_res.content:
-            found_docs = re.findall(r"DOC-\d{3}", mcp_res.content)
-            found_logs = re.findall(r"LOG-\d{3}", mcp_res.content)
-            discovered_ids.update(found_docs)
-            discovered_ids.update(found_logs)
+        # Extract record IDs strictly from structured JSON fields
+        if mcp_res.status == "success" and mcp_res.content:
+            discovered_ids.update(
+                extract_structured_evidence_ids(tool_name, mcp_res.content)
+            )
 
         rec = ToolExecutionRecord(
             tool_name=tool_name,

@@ -11,6 +11,7 @@ on synthetic security records.
 """
 
 import json
+import os
 from typing import Optional
 from mcp.server.mcpserver import MCPServer
 from pydantic import ValidationError
@@ -30,6 +31,12 @@ from guardrail.tools.search_docs import (
 )
 
 mcp_server = MCPServer("guardrail-mcp")
+
+
+def _get_enforced_analyst_role() -> Optional[str]:
+    """Read optional trusted analyst role injected by the calling process environment."""
+    role = os.environ.get("GUARDRAIL_ANALYST_ROLE", "").strip()
+    return role or None
 
 
 @mcp_server.tool()
@@ -58,7 +65,9 @@ def search_incident_documents(
 
     conn = get_db_connection()
     try:
-        output = execute_search_docs(validated_input, conn)
+        output = execute_search_docs(
+            validated_input, conn, analyst_role=_get_enforced_analyst_role()
+        )
         return output.model_dump_json()
     finally:
         conn.close()
@@ -100,7 +109,9 @@ def query_security_logs(
 
     conn = get_db_connection()
     try:
-        output = execute_query_logs(validated_input, conn)
+        output = execute_query_logs(
+            validated_input, conn, analyst_role=_get_enforced_analyst_role()
+        )
         return output.model_dump_json()
     finally:
         conn.close()
@@ -126,7 +137,9 @@ def get_incident_details(incident_id: str) -> str:
 
     conn = get_db_connection()
     try:
-        output = execute_incident_details(validated_input, conn)
+        output = execute_incident_details(
+            validated_input, conn, analyst_role=_get_enforced_analyst_role()
+        )
         return output.model_dump_json()
     finally:
         conn.close()

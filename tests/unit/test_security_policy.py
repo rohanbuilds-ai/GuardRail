@@ -95,3 +95,44 @@ def test_security_policy_rejects_unapproved_tool():
     )
     assert decision.is_allowed is False
     assert "not permitted for role" in decision.reason
+
+
+@pytest.mark.parametrize("bad_limit", ["50", 50.0, True, False, 0, -1])
+def test_security_policy_rejects_non_int_and_bool_limit_type_confusion(bad_limit):
+    """Verify SecurityPolicy rejects string, float, bool, and non-positive limits."""
+    policy = SecurityPolicy()
+    decision = policy.validate_tool_call(
+        analyst_role="tier_1",
+        tool_name="search_incident_documents",
+        arguments={"query": "test", "incident_id": "INC-001", "limit": bad_limit},
+        target_incident_tier="tier_1",
+        target_incident_id="INC-001",
+    )
+    assert decision.is_allowed is False
+
+
+def test_security_policy_blocks_cross_incident_and_unscoped_calls():
+    """Verify SecurityPolicy blocks INC-001 -> INC-003 cross-incident and unscoped searches."""
+    policy = SecurityPolicy()
+    cross = policy.validate_tool_call(
+        analyst_role="tier_1",
+        tool_name="get_incident_details",
+        arguments={"incident_id": "INC-003"},
+        target_incident_tier="tier_1",
+        target_incident_id="INC-001",
+        argument_incident_tier="tier_3",
+        require_incident_scope=True,
+    )
+    assert cross.is_allowed is False
+    assert "Access Denied" in cross.reason
+
+    unscoped = policy.validate_tool_call(
+        analyst_role="tier_1",
+        tool_name="search_incident_documents",
+        arguments={"query": "CONFIDENTIAL"},
+        target_incident_tier="tier_1",
+        target_incident_id="INC-001",
+        require_incident_scope=True,
+    )
+    assert unscoped.is_allowed is False
+    assert "incident_id" in unscoped.reason
